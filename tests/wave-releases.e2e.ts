@@ -1,3 +1,4 @@
+import { loadSingleWave } from "./single-wave";
 import { test, expect, type Page } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { createPreset } from "../src/presets";
@@ -58,6 +59,7 @@ test("wave controls, guides, timetable and replay use the same independent setti
 
 test("splits copy settings independently, removal retains the receiving wave, and presets restore feasible settings", async ({ page }) => {
   await page.goto("./");
+  await loadSingleWave(page);
   await page.getByLabel("Wave 1 release pace", { exact: true }).fill("11:00");
   await page.getByLabel("Wave 1 target finish time", { exact: true }).fill("12:00");
   await page.getByRole("button", { name: "+ Add wave", exact: true }).click();

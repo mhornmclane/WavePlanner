@@ -31,12 +31,15 @@ function twoWaves() {
   return syncAssignments(s);
 }
 describe("linked pace ranges", () => {
-  it("defaults new scenarios to 2025 teams", () => {
+  it("loads the 2027 configuration without changing assignments or solver values", () => {
     const s = initialScenario();
     expect(s.waveRules.mode).toBe("pace");
-    expect(Object.keys(resolveAssignments(s))).toHaveLength(profiles.filter(p=>p.year===2025).length);
-    expect(s.fieldYear).toBe(2025);
-    expect(simulate(s)).toEqual(simulate(baseline(s.selectedTeamIds)));
+    expect(s.fieldYear).toBe("all");
+    expect(s.selectedTeamIds).toHaveLength(51);
+    expect(s.waves.map(w => w.start)).toEqual([7200, 1800, -3600]);
+    expect(validateScenario(s)).toEqual(s);
+    s.waves[0].start = 0;
+    expect(initialScenario().waves[0].start).toBe(7200);
   });
   it("assigns exact-boundary teams to the slower wave, independently of start order", () => {
     const s = twoWaves();

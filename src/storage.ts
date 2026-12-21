@@ -1,8 +1,9 @@
+import { strToU8, zipSync } from "fflate";
 import { resolveSolvers, solverError, solverModes } from "./solver";
 import { profileById, sources, bins, worstCaseIds, course, fieldYears, fieldIds, teamId, resolveProfile } from "./data";
 import type { Profile, Scenario, Simulation } from "./model";
 import { clock } from "./format";
-import { syncAssignments } from "./waves";
+import { orderedWaveEntries, syncAssignments } from "./waves";
 const object = (v: unknown): v is Record<string, unknown> =>
   !!v && typeof v === "object" && !Array.isArray(v);
 const finite = (v: unknown, min = 0, max = 30 * 86400 - 1): v is number =>
@@ -191,7 +192,7 @@ export function writeSaves(
   const validated = saves.map(save => ({ ...save, scenario: validateScenario(save.scenario) }));
   storage.setItem(STORAGE_KEY, JSON.stringify(validated));
 }
-export function download(name: string, body: string, type: string): void {
+export function download(name: string, body: BlobPart, type: string): void {
   const url = URL.createObjectURL(new Blob([body], { type }));
   const a = document.createElement("a");
   a.href = url;
@@ -199,6 +200,25 @@ export function download(name: string, body: string, type: string): void {
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+export function downloadReport(name: string, table: string, scenario: Scenario) {
+  const files = zipSync({
+    [name + ".csv"]: strToU8(table),
+    [name + "-configuration.json"]: strToU8(serializeScenario(scenario)),
+  });
+  download(name + ".zip", new Uint8Array(files), "application/zip");
+}
+
+export function releaseTimetableCsv(s: Scenario, result: Simulation): string {
+  const waves = orderedWaveEntries(s);
+  return csv([
+    ["Outbound leg", "Start location", ...waves.map(({ w }) => w.name)],
+    ...course.legs.map((leg, i) => [
+      leg.leg_number, leg.start_location,
+      ...waves.map(({ w }) => clock(result.releasesByWave[w.id][i])),
+    ]),
+  ]);
+}
+
 export function staffingCsv(
   result: Simulation,
   comparison: Simulation,

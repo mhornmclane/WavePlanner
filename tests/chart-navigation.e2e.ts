@@ -38,7 +38,7 @@ test('inspection still works after zoom and changing axes restores full course',
   await page.getByRole('button',{name:'Zoom in',exact:true}).click();
   await page.getByRole('button',{name:'Exchanges',exact:true}).click();await expect.poll(()=>view(page)).toEqual({x0:0,x1:1,y0:0,y1:1});
   await page.getByRole('button',{name:'Inspect',exact:true}).click();
-  const point=page.locator('[data-release-leg="36"]');await point.scrollIntoViewIfNeeded();await point.click();
+  const point=page.locator('[data-release-leg="36"]').last();await point.scrollIntoViewIfNeeded();await point.click();
   await expect(page.getByRole('dialog',{name:'Exchange 35 details'})).toBeVisible();await page.keyboard.press('Escape');await expect(page.getByRole('dialog')).toHaveCount(0);
 });
 

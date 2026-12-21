@@ -1,13 +1,15 @@
 import { useState } from "react";
 import { clock, delta, duration } from "./format";
-import { download, staffingCsv } from "./storage";
-import type { Simulation } from "./model";
+import { downloadReport, staffingCsv } from "./storage";
+import type { Scenario, Simulation } from "./model";
 
 export function Staffing({
+  scenario,
   result,
   comparison,
   overlay,
 }: {
+  scenario: Scenario;
   result: Simulation;
   comparison: Simulation;
   overlay: boolean;
@@ -25,14 +27,10 @@ export function Staffing({
         </div>
         <button
           onClick={() =>
-            download(
-              "ruck4hit-exchange-staffing.csv",
-              staffingCsv(result, comparison),
-              "text/csv;charset=utf-8",
-            )
+            downloadReport("ruck4hit-exchange-staffing", staffingCsv(result, comparison), scenario)
           }
         >
-          ↓ Export all CSV
+          Export staffing ZIP
         </button>
       </div>
       <div className="staffing-intro">

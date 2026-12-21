@@ -1,7 +1,9 @@
+import { loadSingleWave } from "./single-wave";
 import { test, expect } from "@playwright/test";
 
 test("baseline overlay defaults on, keeps a fixed scale and survives view switches independently", async ({ page }) => {
   await page.goto("./");
+  await loadSingleWave(page);
   await expect(page.getByLabel("2026 baseline", { exact: true })).not.toBeChecked();
   await page.getByRole("button", { name: "Spread replay", exact: true }).click();
   const replay = page.getByRole("region", { name: "Spread replay", exact: true });
@@ -58,6 +60,7 @@ test("baseline overlay defaults on, keeps a fixed scale and survives view switch
 
 test("simulation retains every team and uses historical release marker shapes", async ({ page }) => {
   await page.goto("./");
+  await loadSingleWave(page);
   await page.getByRole("navigation", { name: "Planner sections" }).getByRole("button", { name: "Simulation", exact: true }).click();
   await page.getByLabel("Wave 1 target finish time", { exact: true }).fill("06:00");
   await page.getByRole("button", { name: "Spread replay", exact: true }).click();

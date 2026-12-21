@@ -1,3 +1,4 @@
+import { loadSingleWave } from "./single-wave";
 import { test, expect, type Page } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { course } from "../src/data";
@@ -14,6 +15,7 @@ const mode=(page:Page,wave:number,name:string)=>page.getByRole('group',{name:`Wa
 
 test('solver changes calculate immediately, update live, and allow manual editing with None',async({page})=>{
   await page.goto('./');
+  await loadSingleWave(page);
   await page.getByLabel('Strategy preset').selectOption('three-waves');
   await mode(page,2,'Start').check();
   const start=page.getByLabel('Wave 2 start time',{exact:true});
@@ -52,6 +54,7 @@ test('solver changes calculate immediately, update live, and allow manual editin
 
 test('invalid solutions withhold results and exports, then recover',async({page})=>{
   await page.goto('./');
+  await loadSingleWave(page);
   await mode(page,1,'Pace').check();
   await page.getByLabel('Wave 1 target finish weekday').selectOption('0');
   await page.getByLabel('Wave 1 target finish time',{exact:true}).fill('01:01');
@@ -69,6 +72,7 @@ test('invalid solutions withhold results and exports, then recover',async({page}
 
 test('mode persists through save/load and splitting, with keyboard and mobile controls',async({page})=>{
   await page.goto('./');
+  await loadSingleWave(page);
   await mode(page,1,'None').focus();await page.keyboard.press('ArrowRight');
   await expect(mode(page,1,'Start')).toBeChecked();
   await mode(page,1,'Finish').check();

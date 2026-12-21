@@ -1,3 +1,6 @@
+import { loadSingleWave } from "./single-wave";
+import { unzipSync, strFromU8 } from "fflate";
+import { parseScenario, teamResultsCsv } from "../src/storage";
 import { test, expect, type Page } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { baseline, profiles, fieldIds } from "../src/data";
@@ -7,17 +10,27 @@ import { clock } from "../src/format";
 async function section(page:Page,name:string) { await page.getByRole("navigation",{name:"Planner sections"}).getByRole("button",{name,exact:true}).click(); }
 async function downloadText(page:Page,name:string) {
   const event=page.waitForEvent("download");await page.getByRole("button",{name,exact:true}).click();
-  const file=await event; return readFile((await file.path())!,"utf8");
+  const file=await event;
+  const bytes = await readFile((await file.path())!);
+  if (!name.endsWith("ZIP")) return bytes.toString("utf8");
+  const files = unzipSync(bytes);
+  const stem = file.suggestedFilename().replace(/\.zip$/, "");
+  const scenario = parseScenario(strFromU8(files[stem + "-configuration.json"]));
+  expect(String(scenario.fieldYear)).toBe(await page.getByLabel("Simulation field").inputValue());
+  if (stem === "team-results") {
+    expect(strFromU8(files[stem + ".csv"])).toBe(teamResultsCsv(scenario, simulate(scenario)));
+  }
+  return strFromU8(files[stem + ".csv"]);
 }
 test.beforeEach(async({page})=>{await page.goto("./");});
 
 test("opens visual simulation with separate sections and no legacy release controls",async({page})=>{
   await expect(page.getByRole("button",{name:"Simulation",exact:true})).toHaveAttribute("aria-current","page");
   await expect(page.getByRole("heading",{name:"The field, over time"})).toBeVisible();
-  await expect(page.getByLabel("Simulation field")).toHaveValue("2025");
-  await expect(page.getByLabel("Wave 1 start weekday")).toHaveValue("0");
-  await expect(page.getByLabel("Wave 1 start time")).toHaveValue("01:00");
-  await expect(page.getByLabel("Wave 1 release pace",{exact:true})).toHaveValue("10:25");
+  await expect(page.getByLabel("Simulation field")).toHaveValue("all");
+  await expect(page.getByLabel("Wave 1 start weekday")).toHaveValue("-1");
+  await expect(page.getByLabel("Wave 1 start time")).toHaveValue("23:00");
+  await expect(page.locator(".wave-card")).toHaveCount(3);
   await expect(page.getByText("Release anchor",{exact:true})).toHaveCount(0);
   await expect(page.getByText("Historical data",{exact:true})).not.toHaveCount(0);
   const config=await page.locator('.configuration-panel').boundingBox();
@@ -45,6 +58,7 @@ test("history filters and CSV exports stay independent of simulation",async({pag
 });
 
 test("finish inputs guide without changing starts; challenge changes recalculate",async({page})=>{
+  await loadSingleWave(page);
   await page.getByLabel("Wave 1 target finish weekday").selectOption("1");
   await page.getByLabel("Wave 1 target finish time").fill("12:00");
   await page.getByLabel("Wave 1 release pace",{exact:true}).fill("11:00");
@@ -61,20 +75,22 @@ test("finish inputs guide without changing starts; challenge changes recalculate
 });
 
 test("invalid configuration prevents stale results and exports, then recovers",async({page})=>{
+  await loadSingleWave(page);
   await page.getByLabel("Wave 1 release pace",{exact:true}).fill("bad");
   await expect(page.getByRole("heading",{name:"The field, over time"})).toHaveCount(0);
   await section(page,"Results");
   await expect(page.getByRole("alert")).toContainText("Correct the configuration");
-  await expect(page.getByRole("button",{name:"Export team results CSV"})).toHaveCount(0);
+  await expect(page.getByRole("button",{name:"Export team results ZIP"})).toHaveCount(0);
   await section(page,"Simulation");await page.getByLabel("Wave 1 release pace",{exact:true}).fill("10:00");
   await expect(page.getByRole("heading",{name:"The field, over time"})).toBeVisible();
   await page.getByLabel("Wave 1 target finish time").fill("");
-  await section(page,"Results");await expect(page.getByRole("button",{name:"Export team results CSV"})).toHaveCount(0);
+  await section(page,"Results");await expect(page.getByRole("button",{name:"Export team results ZIP"})).toHaveCount(0);
   await section(page,"Simulation");await page.getByLabel("Wave 1 target finish time").fill("14:00");
-  await section(page,"Results");await expect(page.getByRole("button",{name:"Export team results CSV"})).toBeVisible();
+  await section(page,"Results");await expect(page.getByRole("button",{name:"Export team results ZIP"})).toBeVisible();
 });
 
 test("presets apply finish settings and retain field; wave boundaries, split and removal work",async({page})=>{
+  await loadSingleWave(page);
   await page.getByLabel("Wave 1 release pace",{exact:true}).fill("11:30");await page.getByLabel("Simulation field").selectOption("2025");
   await page.getByLabel("Strategy preset").selectOption("three-waves");
   await expect(page.locator('.wave-card')).toHaveCount(3);await expect(page.getByLabel("Wave 1 release pace",{exact:true})).toHaveValue("10:25");
@@ -91,15 +107,17 @@ test("presets apply finish settings and retain field; wave boundaries, split and
 test("results tables and CSV reflect current field and configuration",async({page})=>{
   await page.getByLabel("Simulation field").selectOption("2026");
   await page.getByRole("button",{name:"Tabular results",exact:true}).click();
-  const csv=await downloadText(page,"Export team results CSV");expect(csv.split("\r\n")).toHaveLength(fieldIds(2026).length+1);
+  expect((await downloadText(page,"Export timetable ZIP")).split("\r\n")).toHaveLength(72);
+  const csv=await downloadText(page,"Export team results ZIP");expect(csv.split("\r\n")).toHaveLength(fieldIds(2026).length+1);
   expect(csv).toContain("All legs complete");expect(csv).toContain("Saturday");
-  expect((await downloadText(page,"↓ Export all CSV")).split("\r\n")).toHaveLength(73);
+  expect((await downloadText(page,"Export staffing ZIP")).split("\r\n")).toHaveLength(73);
   await expect(page.getByRole("heading",{name:"Release timetable"})).toBeVisible();
   await page.getByRole("button",{name:"← Adjust simulation"}).click();await page.getByLabel("Wave 1 target finish time").fill("16:00");
-  await section(page,"Results");expect(await downloadText(page,"Export team results CSV")).toContain("Saturday 4:00 PM");
+  await section(page,"Results");expect(await downloadText(page,"Export team results ZIP")).toContain("Saturday 4:00 PM");
 });
 
 test("new saves round-trip and rejected legacy imports preserve edits",async({page})=>{
+  await loadSingleWave(page);
   await page.getByText(/^Configuration files ·/).click();
   await page.getByLabel("Configuration name",{exact:true}).fill("Finish party plan");
   await page.getByLabel("Wave 1 release pace",{exact:true}).fill("11:15");
@@ -124,10 +142,11 @@ test("advanced controls affect simulation and hypothetical inclusion survives ye
   await page.getByLabel("Rule 2 weekday").selectOption("1");await page.getByLabel("Rule 2 time").fill("18:00");
   await expect(page.locator('.simulation-visual .gate-feedback')).toBeVisible();
   await page.getByText("Staffing buffers",{exact:true}).click();await page.getByLabel("Before first activity",{exact:true}).fill("10");
-  await section(page,"Results");const csv=await downloadText(page,"Export team results CSV");expect(csv).toContain("Worst-case slowest");
+  await section(page,"Results");const csv=await downloadText(page,"Export team results ZIP");expect(csv).toContain("Worst-case slowest");
 });
 
 test("chart controls and replay work, and leaving replay pauses while preserving frame",async({page})=>{
+  await loadSingleWave(page);
   await page.getByRole("checkbox",{name:"2026 baseline"}).check();await page.getByRole("button",{name:"Exchanges",exact:true}).click();
   await page.getByRole("button",{name:"Zoom in",exact:true}).click();await expect(page.locator(".chart-zoom-level")).toHaveText("2.0×");
   await section(page,"Historical data");await section(page,"Simulation");await expect(page.locator(".chart-zoom-level")).toHaveText("2.0×");
@@ -183,6 +202,7 @@ test("compact configuration keeps rows aligned and exposes rosters and settings 
 });
 
  test("early release guides remain inside the chart and finish target is marked",async({page})=>{
+  await loadSingleWave(page);
   await page.getByLabel("Wave 1 release pace",{exact:true}).fill("14:00");
   await expect(page.locator('.start-guidance')).toContainText("Thursday");
   const first=page.locator('[data-release-leg="1"]');expect(Number(await first.getAttribute('cx'))).toBeGreaterThanOrEqual(68);
@@ -190,6 +210,7 @@ test("compact configuration keeps rows aligned and exposes rosters and settings 
 });
 
 test("first split moves strictly faster teams into the new wave and retains the original slow wave",async({page})=>{
+  await loadSingleWave(page);
   await page.getByLabel("Simulation field").selectOption("all");
   const cutoff=profiles.find(p=>Number.isInteger(p.overall_mean_pace_seconds_per_mile))!.overall_mean_pace_seconds_per_mile;
   const input=`${Math.floor(cutoff/60)}:${String(cutoff%60).padStart(2,"0")}`;

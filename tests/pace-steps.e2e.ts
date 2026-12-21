@@ -1,9 +1,11 @@
+import { loadSingleWave } from "./single-wave";
 import { test, expect } from "@playwright/test";
 import { baseline, course } from "../src/data";
 import { clock } from "../src/format";
 
 test("half-hour timestamp buttons roll weekdays and follow solver modes", async ({ page }) => {
   await page.goto('./');
+  await loadSingleWave(page);
   const solver = page.getByRole('group', { name: 'Wave 1 solver', exact: true });
   await solver.getByRole('radio', { name: 'None', exact: true }).check();
   for (const label of ['Wave 1 start', 'Wave 1 target finish']) {
@@ -37,6 +39,7 @@ test("half-hour timestamp buttons roll weekdays and follow solver modes", async 
 
 test("five-second pace controls update the solver and respect pace and boundary limits", async ({ page }) => {
   await page.goto('./');
+  await loadSingleWave(page);
   await page.getByRole('group',{name:'Wave 1 solver',exact:true}).getByRole('radio',{name:'Finish',exact:true}).check();
   const input=page.getByLabel('Wave 1 release pace',{exact:true});
   const increase=page.getByRole('button',{name:'Increase Wave 1 release pace by 5 seconds',exact:true});
@@ -64,6 +67,7 @@ test("calculated and editable timestamps round to the nearest minute across midn
   s.waves[0].solver='start';
   s.waves[0].release.targetFinish=86380.25+course.event.total_distance_miles*s.waves[0].release.pace+s.challenges.monument+s.challenges.lighthouse;
   await page.goto('./');
+  await loadSingleWave(page);
   await page.getByText(/^Configuration files ·/).click();
   await page.getByLabel('Import configuration JSON').setInputFiles({name:'rounding.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(s))});
   await expect(page.getByLabel('Wave 1 start time',{exact:true})).toHaveValue('Saturday 12:00 AM');

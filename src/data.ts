@@ -1,3 +1,4 @@
+import configuration from "./data/RUCK4HIT_2027_Wave_Configuration.json" with { type: "json" };
 import courseJson from "./data/course.json" with { type: "json" };
 import historicalJson from "./data/historical.json" with { type: "json" };
 import type { Course, PaceBin, Profile, Scenario, WorstCaseTeam } from "./model";
@@ -42,12 +43,7 @@ export function baseline(selectedTeamIds = profiles.map(teamId)): Scenario {
   };
 }
 export function initialScenario(): Scenario {
-  return {
-    ...baseline(fieldIds(2025)),
-    fieldYear: 2025,
-    name: "My race configuration",
-    waveRules: { mode: "pace", boundaries: [] },
-  };
+  return structuredClone(configuration) as Scenario;
 }
 
 export const worstCaseIds = { fastest: "synthetic::fastest", slowest: "synthetic::slowest" } as const;

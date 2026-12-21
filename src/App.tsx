@@ -273,7 +273,7 @@ export default function App() {
         </div>
       </div>
       <div hidden={section!=="results"}>
-        <div className="workspace-heading"><div><h2>Results</h2><p className="muted">Always current with your simulation configuration.</p></div><button onClick={()=>setSection("simulation")}>← Adjust simulation</button></div>
+        <div className="workspace-heading"><div><h2>Results</h2><p className="muted">Each ZIP includes the CSV table and its simulation configuration as JSON.</p></div><button onClick={()=>setSection("simulation")}>← Adjust simulation</button></div>
         {result && comparison ? <ResultsView scenario={scenario} result={result} comparison={comparison} overlay={overlay}/> : <div className="error-message" role="alert">{checked.error} Correct the configuration before viewing or exporting results.</div>}
       </div>
       <footer><strong>Planning estimates.</strong> Historical segment paces determine travel. Released legs may overlap; final-leg finish and all runners off course are separate measures. Times are relative to event Friday, independent of calendar dates. Configurations stay in this browser; export JSON to share or back up.</footer>

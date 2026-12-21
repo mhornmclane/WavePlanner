@@ -1,0 +1,209 @@
+{
+  "schemaVersion": 8,
+  "fieldYear": "all",
+  "fastWaveReleases": {
+    "enabled": true,
+    "fromExchange": 35
+  },
+  "timingRules": [
+    {
+      "id": "monument-deadline",
+      "enabled": true,
+      "exchange": 35,
+      "type": "clear-by",
+      "time": 68400
+    },
+    {
+      "id": "jbcc-opening",
+      "enabled": true,
+      "exchange": 69,
+      "type": "depart-after",
+      "time": 108000
+    }
+  ],
+  "worstCaseTeams": {
+    "fastest": {
+      "mode": "bins",
+      "flatPace": 486,
+      "binPaces": {
+        "legs_01_14": 436.92057165078745,
+        "legs_15_28": 450.92057165078745,
+        "legs_29_42": 496.92057165078745,
+        "legs_43_56": 492.92057165078745,
+        "legs_57_71": 545.9205716507875
+      }
+    },
+    "slowest": {
+      "mode": "bins",
+      "flatPace": 850,
+      "binPaces": {
+        "legs_01_14": 772.0992125218742,
+        "legs_15_28": 786.0992125218742,
+        "legs_29_42": 839.0992125218742,
+        "legs_43_56": 987.0992125218742,
+        "legs_57_71": 857.0992125218742
+      }
+    }
+  },
+  "sources": {
+    "course": "course-matrix:2026-01-29",
+    "historical": "pace-bins:6d87e08f2566a3889083d0104b936562d5ad2700306b389efc13fa99a16fc9c9"
+  },
+  "name": "Ruck4HIT 2027 Configuration",
+  "selectedTeamIds": [
+    "2024::BCSO",
+    "2024::Chatham First Responders",
+    "2024::ER RuckERs",
+    "2024::Front Toward Victory",
+    "2024::Hazard",
+    "2024::I thought this was a 5K",
+    "2024::Oh Dee Why Are We Here",
+    "2024::One More Rep",
+    "2024::RG Ruckers",
+    "2024::RideAway Ruck Squad",
+    "2024::Ruck It Up",
+    "2024::RuckHabilitation",
+    "2024::Ruckin' Seagulls",
+    "2024::ShipRUCKed Crew",
+    "2024::Team Alpha Fox Trot",
+    "2024::Team Otis- Send a RUCKer!",
+    "2024::Team ShamRuck",
+    "2024::The Milk Men",
+    "2024::United in Service",
+    "2024::Worst Pace Scenario",
+    "2025::1620Ruckers",
+    "2025::Chatham First Responders",
+    "2025::Falmouth PD",
+    "2025::Hazard",
+    "2025::I Thought This Was a 5K",
+    "2025::Long Islanders",
+    "2025::Oh Deer Why are we Here?",
+    "2025::One More Rep",
+    "2025::Quench Queens",
+    "2025::RG Ruckers",
+    "2025::Rideaway Ruck Squad",
+    "2025::Ruck It Up",
+    "2025::Ruckhabilitation",
+    "2025::Ruckin' Seagulls",
+    "2025::ShipRUCKed",
+    "2025::Team BCSO",
+    "2025::Team ShamRuck",
+    "2025::The Juice is Loose",
+    "2025::United in Service",
+    "2025::Worst Pace Scenario",
+    "2026::Alpha Foxtrot (JONES)",
+    "2026::Chatham First Responders (JONES)",
+    "2026::Hazard (JONES)",
+    "2026::I Thought This Was A 5K (JETHRO)",
+    "2026::Meal Team 6 (JETHRO)",
+    "2026::Oh Deer, Why Are We Here? (JETHRO)",
+    "2026::Relentless Ruckers (JONES)",
+    "2026::Ruckin' Seagulls (JONES)",
+    "2026::TBG Ruckers (Formerly RG Ruckers) (JETHRO)",
+    "2026::United In Service (JETHRO)",
+    "2026::Worst Pace Scenario (JETHRO)"
+  ],
+  "waves": [
+    {
+      "id": "wave-3",
+      "name": "Wave 3",
+      "color": "#596bbe",
+      "start": 7200,
+      "solver": "pace",
+      "release": {
+        "targetFinish": 118800,
+        "pace": 532.2768811977445
+      }
+    },
+    {
+      "id": "wave-2",
+      "name": "Wave 2",
+      "color": "#d27b35",
+      "start": 1800,
+      "solver": "pace",
+      "release": {
+        "targetFinish": 122400,
+        "pace": 576.0256659537235
+      }
+    },
+    {
+      "id": "wave-1",
+      "name": "Wave 1",
+      "color": "#277b71",
+      "start": -3600,
+      "solver": "pace",
+      "release": {
+        "targetFinish": 127800,
+        "pace": 628.5242076608984
+      }
+    }
+  ],
+  "assignments": {
+    "2024::BCSO": "wave-1",
+    "2024::Chatham First Responders": "wave-1",
+    "2024::ER RuckERs": "wave-1",
+    "2024::Front Toward Victory": "wave-1",
+    "2024::Hazard": "wave-1",
+    "2024::I thought this was a 5K": "wave-2",
+    "2024::Oh Dee Why Are We Here": "wave-1",
+    "2024::One More Rep": "wave-1",
+    "2024::RG Ruckers": "wave-1",
+    "2024::RideAway Ruck Squad": "wave-2",
+    "2024::Ruck It Up": "wave-1",
+    "2024::RuckHabilitation": "wave-1",
+    "2024::Ruckin' Seagulls": "wave-1",
+    "2024::ShipRUCKed Crew": "wave-1",
+    "2024::Team Alpha Fox Trot": "wave-1",
+    "2024::Team Otis- Send a RUCKer!": "wave-1",
+    "2024::Team ShamRuck": "wave-1",
+    "2024::The Milk Men": "wave-2",
+    "2024::United in Service": "wave-2",
+    "2024::Worst Pace Scenario": "wave-2",
+    "2025::1620Ruckers": "wave-1",
+    "2025::Chatham First Responders": "wave-1",
+    "2025::Falmouth PD": "wave-1",
+    "2025::Hazard": "wave-1",
+    "2025::I Thought This Was a 5K": "wave-3",
+    "2025::Long Islanders": "wave-1",
+    "2025::Oh Deer Why are we Here?": "wave-1",
+    "2025::One More Rep": "wave-1",
+    "2025::Quench Queens": "wave-1",
+    "2025::RG Ruckers": "wave-1",
+    "2025::Rideaway Ruck Squad": "wave-1",
+    "2025::Ruck It Up": "wave-1",
+    "2025::Ruckhabilitation": "wave-1",
+    "2025::Ruckin' Seagulls": "wave-1",
+    "2025::ShipRUCKed": "wave-1",
+    "2025::Team BCSO": "wave-1",
+    "2025::Team ShamRuck": "wave-1",
+    "2025::The Juice is Loose": "wave-2",
+    "2025::United in Service": "wave-1",
+    "2025::Worst Pace Scenario": "wave-2",
+    "2026::Alpha Foxtrot (JONES)": "wave-1",
+    "2026::Chatham First Responders (JONES)": "wave-1",
+    "2026::Hazard (JONES)": "wave-1",
+    "2026::I Thought This Was A 5K (JETHRO)": "wave-2",
+    "2026::Meal Team 6 (JETHRO)": "wave-2",
+    "2026::Oh Deer, Why Are We Here? (JETHRO)": "wave-1",
+    "2026::Relentless Ruckers (JONES)": "wave-1",
+    "2026::Ruckin' Seagulls (JONES)": "wave-1",
+    "2026::TBG Ruckers (Formerly RG Ruckers) (JETHRO)": "wave-1",
+    "2026::United In Service (JETHRO)": "wave-2",
+    "2026::Worst Pace Scenario (JETHRO)": "wave-2"
+  },
+  "waveRules": {
+    "mode": "pace",
+    "boundaries": [
+      525,
+      585
+    ]
+  },
+  "challenges": {
+    "monument": 1200,
+    "lighthouse": 900
+  },
+  "buffers": {
+    "before": 1800,
+    "after": 600
+  }
+}

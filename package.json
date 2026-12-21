@@ -12,6 +12,7 @@
     "preview:pages": "node scripts/serve-preview.mjs"
   },
   "dependencies": {
+    "fflate": "^0.8.4",
     "react": "^19.3.0",
     "react-dom": "^19.3.0"
   },

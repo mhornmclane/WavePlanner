@@ -3,7 +3,7 @@ import { finishTargetLabel } from "./releases";
 import { useState } from "react";
 import { bins, course, profiles, teamId, fieldYears, resolveProfile } from "./data";
 import { clock, duration, pace } from "./format";
-import { download, historicalCsv, teamResultsCsv } from "./storage";
+import { download, downloadReport, releaseTimetableCsv, historicalCsv, teamResultsCsv } from "./storage";
 import { Staffing } from "./Staffing";
 import { TimingRuleSummary } from "./TimingRuleControls";
 import type { Scenario, Simulation } from "./model";
@@ -40,11 +40,11 @@ export function Summary({result,scenario}:{result:Simulation;scenario:Scenario})
 export function ResultsView({scenario,result,comparison,overlay}:{scenario:Scenario;result:Simulation;comparison:Simulation;overlay:boolean}) {
   return <>
     <Summary scenario={scenario} result={result}/><TimingRuleSummary scenario={scenario} result={result}/>
-    <section className="panel"><div className="section-head"><h2>Team finishes</h2><button onClick={()=>download("team-results.csv",teamResultsCsv(scenario,result),"text/csv;charset=utf-8")}>Export team results CSV</button></div>
+    <section className="panel"><div className="section-head"><h2>Team finishes</h2><button onClick={()=>downloadReport("team-results",teamResultsCsv(scenario,result),scenario)}>Export team results ZIP</button></div>
       <div className="table-scroll" tabIndex={0} role="region" aria-label="Team finishes"><table><thead><tr><th>Team</th><th>Year</th><th>Wave</th><th>Start</th><th>Final-leg finish</th><th>All legs complete</th><th>Target overrun</th></tr></thead><tbody>{result.teams.map(t=>{const p=resolveProfile(scenario,t.teamId);return <tr key={t.teamId}><th scope="row">{p.team}</th><td>{p.year}</td><td>{scenario.waves.find(w=>w.id===t.waveId)?.name}</td><td>{clock(t.legs[0].departure)}</td><td>{clock(t.finish)}</td><td>{clock(t.allComplete)}</td><td>{t.finish>scenario.waves.find(w=>w.id===t.waveId)!.release.targetFinish ? duration(t.finish-scenario.waves.find(w=>w.id===t.waveId)!.release.targetFinish):"—"}</td></tr>;})}</tbody></table></div>
     </section>
-    <Staffing result={result} comparison={comparison} overlay={overlay}/>
-    <section className="panel"><div className="section-head"><div><h2>Release timetable</h2><p className="muted">Planned releases by wave; fast-wave activation and gate openings still apply.</p></div></div>
+    <Staffing scenario={scenario} result={result} comparison={comparison} overlay={overlay}/>
+    <section className="panel"><div className="section-head"><div><h2>Release timetable</h2><p className="muted">Planned releases by wave; fast-wave activation and gate openings still apply.</p></div><button onClick={()=>downloadReport("release-timetable",releaseTimetableCsv(scenario,result),scenario)}>Export timetable ZIP</button></div>
       <div className="table-scroll" tabIndex={0} role="region" aria-label="Release timetable"><table><thead><tr><th>Outbound leg</th><th>Start location</th>{orderedWaveEntries(scenario).map(({w})=><th key={w.id} scope="col">{w.name}<br/><small>{pace(w.release.pace)}/mile · Target {clock(w.release.targetFinish)}</small></th>)}</tr></thead><tbody>{course.legs.map((l,i)=><tr key={l.leg_number}><td>{l.leg_number}</td><th scope="row">{l.start_location}</th>{orderedWaveEntries(scenario).map(({w})=><td key={w.id}>{clock(result.releasesByWave[w.id][i])}</td>)}</tr>)}</tbody></table></div></section>
   </>;
 }
